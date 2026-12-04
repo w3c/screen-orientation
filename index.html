@@ -705,9 +705,9 @@
             </li>
             <li>If |document|'s [=Document/visibility state=] is "hidden" or
             becomes "hidden" while these steps run, and if the |document|'s
-            {{Document/[[orientationPendingPromise]]}} is not `null`, [=reject
-            and nullify the current lock promise=] of |document| with an
-            {{"AbortError"}} and abort these steps.
+            {{Document/[[orientationPendingPromise]]}} is not `null`, run the
+            [=fully unlock the screen orientation steps=] with |document| and
+            abort these steps.
             </li>
             <li>If |orientation| is `null`, [=unlock the screen orientation=].
             </li>
