@@ -688,10 +688,14 @@
         [=user agent=] MUST perform the following steps:
       </p>
       <ol class="algorithm">
+        <li>Let |pendingPromise:Promise?| be |document|'s
+        {{Document/[[orientationPendingPromise]]}}.
+        </li>
         <li>If |document| stops being [=Document/fully active=] while [=in
-        parallel=], and {{Document/[[orientationPendingPromise]]}} is not
-        `null`, [=reject and nullify the current lock promise=] of |document|
-        with an {{"AbortError"}}.
+        parallel=], and |pendingPromise| is not `null` and |document|'s
+        {{Document/[[orientationPendingPromise]]}} is |pendingPromise|,
+        [=reject and nullify the current lock promise=] of |document| with an
+        {{"AbortError"}}.
         </li>
         <li>Let |topDocument| be |document|'s [=top-level traversable=]'s
         [=navigable/active document=].
@@ -714,10 +718,16 @@
         </li>
         <li>Run the following sub-steps [=in parallel=]:
           <ol>
-            <li>If |document| has stopped being [=Document/fully active=], and
-            if the |document|'s {{Document/[[orientationPendingPromise]]}} is
-            not `null`, [=reject and nullify the current lock promise=] of
-            |document| with an {{"AbortError"}} and abort these steps.
+            <li>If |document| has stopped being [=Document/fully active=] and
+            |pendingPromise| is not `null`:
+              <ol>
+                <li>If |document|'s {{Document/[[orientationPendingPromise]]}}
+                is |pendingPromise|, [=reject and nullify the current lock
+                promise=] of |document| with an {{"AbortError"}}.
+                </li>
+                <li>Abort these steps.
+                </li>
+              </ol>
             </li>
             <li>If |orientation| is `null`, [=unlock the screen orientation=].
             </li>
@@ -734,10 +744,10 @@
                 <li>[=Queue a global task=] on the [=DOM manipulation task
                 source=] with |document|'s [=relevant global object=] to:
                   <ol>
-                    <li>If the |document|'s
-                    {{Document/[[orientationPendingPromise]]}} is not `null`,
-                    [=reject and nullify the current lock promise=] of
-                    |document| with a {{"NotSupportedError"}}.
+                    <li>If |pendingPromise| is not `null` and |document|'s
+                    {{Document/[[orientationPendingPromise]]}} is
+                    |pendingPromise|, [=reject and nullify the current lock
+                    promise=] of |document| with a {{"NotSupportedError"}}.
                     </li>
                   </ol>
                 </li>
@@ -775,8 +785,12 @@
                     </p>
                   </aside>
                 </li>
-                <li>Set |document|'s {{Document/[[orientationPendingPromise]]}}
-                to `null`.
+                <li>If |pendingPromise| is not `null` and |document|'s
+                {{Document/[[orientationPendingPromise]]}} is |pendingPromise|,
+                set |document|'s {{Document/[[orientationPendingPromise]]}} to
+                `null`.
+                </li>
+                <li>Otherwise, set |promise| to `null`.
                 </li>
                 <li>Run the [=screen orientation change steps=] with
                 |topDocument|.
